@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TheoryBridge — Ireland RSA Category BW</title>
+  <style>
+    /* Flat editorial tokens: no gradients, no blur/glassmorphism, no glow effects */
+    :root {
+      --bg: #F7F6F2;
+      --surface: #EFECE4;
+      --ink: #161817;
+      --muted: #525754;
+      --border: #D2CEC4;
+      --primary: #0F5C3A;
+      --primary-ink: #FFFFFF;
+      --accent: #C87A19;
+      --ok-bg: #E7F2EC;
+      --ok-border: #0F5C3A;
+      --err-bg: #FBECE9;
+      --err-border: #A83828;
+      --font-head: Georgia, "Times New Roman", serif;
+      --font-en: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-rtl: "Geeza Pro", "Noto Naskh Arabic", "Tahoma", "Arial Unicode MS", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121513;
+      --surface: #1B201D;
+      --ink: #ECEEEB;
+      --muted: #A3ABA6;
+      --border: #2F3732;
+      --primary: #2D8A61;
+      --primary-ink: #0E1310;
+      --accent: #E09332;
+      --ok-bg: #172B21;
+      --ok-border: #3DA375;
+      --err-bg: #2E1A18;
+      --err-border: #D96554;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-en);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: var(--font-rtl);
+      line-height: 1.85;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-head);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3 {
+      font-family: var(--font-rtl);
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      touch-action: manipulation;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--surface);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary);
+      color: var(--primary-ink);
+      opacity: 0.92;
+    }
+
+    .btn-speaker {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      flex-shrink: 0;
+      background-color: var(--bg);
+      color: var(--primary);
+      border-color: var(--border);
+    }
+
+    .btn-speaker.is-loading {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-speaker.is-playing {
+      background-color: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    .btn-speaker svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin-inline: auto;
+      padding-inline: max(18px, env(safe-area-inset-left, 0px)) max(18px, env(safe-area-inset-right, 0px));
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      padding-block: calc(12px + env(safe-area-inset-top, 0px)) 12px;
+      background-color: var(--bg);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: start;
+    }
+
+    .brand-title {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+    }
+
+    .lang-btn.is-active {
+      background-color: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    .main {
+      padding-block: 26px calc(44px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .intro {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .intro h1 {
+      font-size: clamp(1.6rem, 4vw, 2.15rem);
+      margin-bottom: 8px;
+    }
+
+    .intro p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 64ch;
+    }
+
+    .mode-list {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-block: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mode-info h2 {
+      font-size: 1.15rem;
+      margin-bottom: 3px;
+    }
+
+    .mode-info p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .ledger {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ledger-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ledger-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding-block: 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .notice {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--surface);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .notice-ok {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .notice-err {
+      background-color: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .notice-warn {
+      border-color: var(--accent);
+    }
+
+    .view-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .timer-pill {
+      padding: 4px 10px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    .question-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin: 0;
+      text-align: start;
+      flex: 1;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .option-btn {
+      flex: 1;
+      justify-content: flex-start;
+      text-align: start;
+      padding: 12px 14px;
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .option-btn.is-selected {
+      border-color: var(--primary);
+      border-width: 2px;
+      background-color: var(--ok-bg);
+      font-weight: 600;
+    }
+
+    .quiz-prompt {
+      font-size: 0.94rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0 0 14px 0;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .flashcard-panel {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--surface);
+      margin-bottom: 18px;
+    }
+
+    .flashcard-front,
+    .flashcard-back {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .flashcard-front {
+      font-size: 1.18rem;
+      font-weight: 600;
+    }
+
+    .flashcard-back {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--bg);
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+
+    .glossary-item {
+      padding-block: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .glossary-term {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .result-banner {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 22px;
+    }
+
+    .review-item {
+      padding-block: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .review-head,
+    .review-exp {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .review-head {
+      margin-bottom: 8px;
+    }
+
+    .review-exp {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background-color: var(--surface);
+      border-radius: 6px;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-title">TheoryBridge</span>
+        <span class="brand-sub" id="brandSub">Ireland RSA — Category BW</span>
+      </div>
+      <div class="controls" role="group" aria-label="Language and theme">
+        <button type="button" class="lang-btn is-active" data-lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="prs">دری</button>
+        <button type="button" class="lang-btn" data-lang="ps">پښتو</button>
+        <button type="button" id="btnTheme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main" id="app"></main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'theorybridge_bw_progress_v2';
+      var PASS_PERCENT = 85;
+      var EXAM_SECONDS = 45 * 60;
+      var SPEAK_ENDPOINT = '/.netlify/functions/speak';
+
+      var SPEAKER_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+        '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+        '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
+        '</svg>';
+
+      var UI = {
+        en: {
+          dir: 'ltr',
+          brandSub: 'Ireland RSA — Category BW',
+          themeDark: 'Dark',
+          themeLight: 'Light',
+          homeTitle: 'Ireland RSA Category BW Theory',
+          homeIntro: 'Study flashcards, untimed topic practice, a 45:00 simulated exam, and a road-term glossary in English, Dari, or Pashto.',
+          flashTitle: 'Flashcards',
+          flashDesc: '12 core BW cards and explanations with audio playback.',
+          flashBtn: 'Open flashcards',
+          practiceTitle: 'Topic practice',
+          practiceDesc: '12 questions; select an answer before moving to the next question.',
+          practiceBtn: 'Start practice',
+          examTitle: 'Simulated exam (45:00)',
+          examDesc: '12 questions under a 45-minute timer with full score and review.',
+          examBtn: 'Start exam',
+          glossaryTitle: 'Road-term glossary',
+          glossaryDesc: 'Search Category BW terms with definitions and audio.',
+          glossaryBtn: 'Open glossary',
+          ledgerTitle: 'Progress on this device',
+          ledgerNote: 'Stored locally in your browser.',
+          attemptsLabel: 'Completed sets',
+          lastScoreLabel: 'Latest score',
+          noneYet: 'No completed sets recorded yet.',
+          clearBtn: 'Clear history',
+          storageFallback: 'Browser storage is unavailable; progress stays in memory for this session.',
+          backHome: 'Back',
+          questionLabel: 'Question',
+          cardLabel: 'Card',
+          ofLabel: 'of',
+          selectRequired: 'Select an answer before continuing.',
+          prevBtn: 'Previous',
+          nextBtn: 'Next question',
+          finishBtn: 'Finish & see score',
+          showAnswer: 'Show answer',
+          hideAnswer: 'Hide answer',
+          listenLabel: 'Listen',
+          stopLabel: 'Stop audio',
+          audioError: 'Audio could not be loaded for this item.',
+          resultTitle: 'Final score',
+          passLabel: 'Pass (85% or higher)',
+          failLabel: 'More practice needed (under 85%)',
+          reviewTitle: 'Answer-by-answer review',
+          yourAnswer: 'Your answer',
+          correctAnswer: 'Correct answer',
+          explanationLabel: 'Explanation',
+          retryBtn: 'Try again',
+          timeUpNotice: 'The 45:00 timer ended and your answers were scored.',
+          searchPlaceholder: 'Search terms (NCT, roundabout, headway)...',
+          noGlossaryMatch: 'No matching terms found.'
+        },
+        prs: {
+          dir: 'rtl',
+          brandSub: 'آزمون RSA ایرلند — کتگوری BW',
+          themeDark: 'تاریک',
+          themeLight: 'روشن',
+          homeTitle: 'مطالعه تیوری RSA ایرلند (BW)',
+          homeIntro: 'فلش‌کارت‌ها، تمرین موضوعی، آزمون ۴۵:۰۰ و واژه‌نامه با پشتیبانی از انگلیسی، دری و پشتو.',
+          flashTitle: 'فلش‌کارت‌ها',
+          flashDesc: '۱۲ کارت کلیدی BW و توضیح همراه با پخش صوتی.',
+          flashBtn: 'باز کردن فلش‌کارت‌ها',
+          practiceTitle: 'تمرین موضوعی',
+          practiceDesc: '۱۲ سوال؛ برای رفتن به سوال بعدی باید گزینه را انتخاب کنید.',
+          practiceBtn: 'شروع تمرین',
+          examTitle: 'آزمون شبیه‌سازی‌شده (۴۵:۰۰)',
+          examDesc: '۱۲ سوال با تایمر ۴۵ دقیقه همراه با نمره و مرور کامل.',
+          examBtn: 'شروع آزمون',
+          glossaryTitle: 'واژه‌نامه اصطلاحات',
+          glossaryDesc: 'جستجوی اصطلاحات BW همراه با تعریف و صدا.',
+          glossaryBtn: 'باز کردن واژه‌نامه',
+          ledgerTitle: 'پیشرفت در این دستگاه',
+          ledgerNote: 'فقط در مرورگر شما ذخیره می‌شود.',
+          attemptsLabel: 'مجموعه‌های تکمیل‌شده',
+          lastScoreLabel: 'آخرین نمره',
+          noneYet: 'هنوز مجموعه‌ای ثبت نشده است.',
+          clearBtn: 'پاک کردن تاریخچه',
+          storageFallback: 'ذخیره‌سازی مرورگر در دسترس نیست؛ پیشرفت در حافظه همین نشست می‌ماند.',
+          backHome: 'بازگشت',
+          questionLabel: 'سوال',
+          cardLabel: 'کارت',
+          ofLabel: 'از',
+          selectRequired: 'پیش از ادامه یک گزینه را انتخاب کنید.',
+          prevBtn: 'قبلی',
+          nextBtn: 'سوال بعدی',
+          finishBtn: 'پایان و مشاهده نمره',
+          showAnswer: 'نمایش پاسخ',
+          hideAnswer: 'پنهان کردن پاسخ',
+          listenLabel: 'پخش صدا',
+          stopLabel: 'توقف صدا',
+          audioError: 'بارگذاری صدا برای این مورد ممکن نشد.',
+          resultTitle: 'نمره نهایی',
+          passLabel: 'قبول (۸۵٪ یا بیشتر)',
+          failLabel: 'نیاز به تمرین بیشتر (کمتر از ۸۵٪)',
+          reviewTitle: 'مرور سوال‌به‌سوال',
+          yourAnswer: 'پاسخ شما',
+          correctAnswer: 'پاسخ درست',
+          explanationLabel: 'توضیح',
+          retryBtn: 'تلاش دوباره',
+          timeUpNotice: 'تایمر ۴۵:۰۰ پایان یافت و پاسخ‌های شما نمره‌گذاری شد.',
+          searchPlaceholder: 'جستجوی اصطلاح (NCT، میدان، فاصله)...',
+          noGlossaryMatch: 'اصطلاحی مطابق جستجو یافت نشد.'
+        },
+        ps: {
+          dir: 'rtl',
+          brandSub: 'د آیرلینډ RSA — کټګوری BW',
+          themeDark: 'تیاره',
+          themeLight: 'روښانه',
+          homeTitle: 'د آیرلینډ RSA کټګوري BW تیوري',
+          homeIntro: 'فلش کارډونه، موضوعي تمرین، د ۴۵:۰۰ آزموینه او قاموس په انګلیسي، دري او پښتو.',
+          flashTitle: 'فلش کارډونه',
+          flashDesc: '۱۲ بنسټیز BW کارډونه او تشریحات له غږ سره.',
+          flashBtn: 'فلش کارډونه پرانیزئ',
+          practiceTitle: 'موضوعي تمرین',
+          practiceDesc: '۱۲ پوښتنې؛ د بلې پوښتنې لپاره باید ځواب وټاکئ.',
+          practiceBtn: 'تمرین پیل کړئ',
+          examTitle: 'آزمایشي آزموینه (۴۵:۰۰)',
+          examDesc: '۱۲ پوښتنې د ۴۵ دقیقو ټایمر سره او بشپړه بیاکتنه.',
+          examBtn: 'آزموینه پیل کړئ',
+          glossaryTitle: 'د سړک قاموس',
+          glossaryDesc: 'د BW اصطلاحاتو پلټنه له تعریف او غږ سره.',
+          glossaryBtn: 'قاموس پرانیزئ',
+          ledgerTitle: 'په دې وسیله پرمختګ',
+          ledgerNote: 'یوازې ستاسو په براوزر کې خوندي کیږي.',
+          attemptsLabel: 'بشپړ شوي سیټونه',
+          lastScoreLabel: 'وروستۍ نمره',
+          noneYet: 'لا تر اوسه هیڅ سیټ نه دی ثبت شوی.',
+          clearBtn: 'تاریخچه پاکه کړئ',
+          storageFallback: 'د براوزر خوندي کول شتون نه لري؛ پرمختګ په دې ناسته کې پاتې کیږي.',
+          backHome: 'شاته',
+          questionLabel: 'پوښتنه',
+          cardLabel: 'کارډ',
+          ofLabel: 'له',
+          selectRequired: 'د دوام لپاره یو ځواب وټاکئ.',
+          prevBtn: 'تېره',
+          nextBtn: 'بله پوښتنې',
+          finishBtn: 'پای او نمره وګورئ',
+          showAnswer: 'ځواب وښایاست',
+          hideAnswer: 'ځواب پټ کړئ',
+          listenLabel: 'غږ واورئ',
+          stopLabel: 'غږ بند کړئ',
+          audioError: 'د دې برخې غږ پورته نه شو.',
+          resultTitle: 'وروستۍ نمره',
+          passLabel: 'بریالی (۸۵٪ یا ډېر)',
+          failLabel: 'نور تمرین ته اړتیا ده (له ۸۵٪ کم)',
+          reviewTitle: 'د پوښتنو بیاکتنه',
+          yourAnswer: 'ستاسو ځواب',
+          correctAnswer: 'سم ځواب',
+          explanationLabel: 'تشریح',
+          retryBtn: 'بیا هڅه وکړئ',
+          timeUpNotice: '۴۵:۰۰ ټایمر پای ته ورسید او ځوابونه ونمرول شول.',
+          searchPlaceholder: 'اصطلاحات وپلټئ (NCT، ګولایی، واټن)...',
+          noGlossaryMatch: 'هیڅ ورته اصطلاح ونه موندل شوه.'
+        }
+      };
+
+      var QUESTIONS = [
+        {
+          q: {
+            en: 'When approaching a roundabout in Ireland, who normally has right of way?',
+            prs: 'هنگام نزدیک شدن به میدان در ایرلند، معمولاً حق تقدم با کیست؟',
+            ps: 'په آیرلینډ کې ګولایی ته د نږدې کیدو پر مهال معمولا لومړیتوب د چا دی؟'
+          },
+          opts: {
+            en: ['Traffic already on the roundabout approaching from your right', 'Traffic approaching from your left', 'Larger commercial vehicles', 'Vehicles waiting behind you'],
+            prs: ['موترهایی که از سمت راست در میدان هستند', 'موترهایی که از سمت چپ می‌آیند', 'موترهای بزرگ تجاری', 'موترهای منتظر پشت سر شما'],
+            ps: ['هغه موټر چې له ښي خوا په ګولایی کې راځي', 'هغه موټر چې له کیڼ خوا راځي', 'لوی سوداګریز موټرونه', 'هغه موټر چې شاته ولاړ دي']
+          },
+          ans: 0,
+          exp: {
+            en: 'Ireland drives on the left, so you must yield to traffic already on the roundabout coming from your right.',
+            prs: 'در ایرلند رانندگی در سمت چپ است؛ به موترهایی که از سمت راست در میدان هستند حق تقدم بدهید.',
+            ps: 'په آیرلینډ کې موټر په کیڼ اړخ چلیږي، نو له ښي خوا راتلونکو موټرو ته لاره ورکړئ.'
+          }
+        },
+        {
+          q: {
+            en: 'What is the legal minimum tyre tread depth for a Category BW car in Ireland?',
+            prs: 'حداقل قانونی عمق آج تایر موتر BW در ایرلند چقدر است؟',
+            ps: 'په آیرلینډ کې د BW موټر د ټایر لږ تر لږه قانوني ژوروالی څومره دی؟'
+          },
+          opts: {
+            en: ['1.0 mm', '1.6 mm', '2.5 mm', '3.0 mm'],
+            prs: ['1.0 mm', '1.6 mm', '2.5 mm', '3.0 mm'],
+            ps: ['1.0 mm', '1.6 mm', '2.5 mm', '3.0 mm']
+          },
+          ans: 1,
+          exp: {
+            en: 'Tyres must have at least 1.6 mm of tread across the central three-quarters of the circumference.',
+            prs: 'تایرها باید در سه چهارم مرکزی حداقل 1.6 mm عمق آج داشته باشند.',
+            ps: 'ټایرونه باید په منځنیو دریو څلرمو برخو کې لږ تر لږه 1.6 mm ژوروالی ولري.'
+          }
+        },
+        {
+          q: {
+            en: 'In dry conditions, what minimum following gap applies under the two-second rule?',
+            prs: 'در سرک خشک طبق قاعده دو ثانیه حداقل فاصله چقدر است؟',
+            ps: 'په وچ سړک کې د دوو ثانیو د قانون له مخې لږ تر لږه واټن څومره دی؟'
+          },
+          opts: {
+            en: ['One second', 'Two seconds', 'Half a second', 'Ten metres fixed'],
+            prs: ['یک ثانیه', 'دو ثانیه', 'نیم ثانیه', 'ده متر ثابت'],
+            ps: ['یوه ثانیه', 'دوه ثانیې', 'نیمه ثانیه', 'لس متره ثابت']
+          },
+          ans: 1,
+          exp: {
+            en: 'Keep at least a two-second gap in dry weather, and double it to at least four seconds on wet roads.',
+            prs: 'در هوای خشک حداقل دو ثانیه و در سرک خیس حداقل چهار ثانیه فاصله نگه دارید.',
+            ps: 'په وچ موسم کې لږ تر لږه دوه ثانیې او په لوند سړک کې څلور ثانیې واټن وساتئ.'
+          }
+        },
+        {
+          q: {
+            en: 'When may you cross a continuous white line in the centre of the road?',
+            prs: 'چه زمانی مجاز به عبور از خط سفید پیوسته وسط سرک هستید؟',
+            ps: 'کله کولای شئ د سړک په منځ کې له پرله پسې سپینې کرښې واوړئ؟'
+          },
+          opts: {
+            en: ['To overtake a slow vehicle', 'When in a hurry', 'Only in an emergency or to enter/leave property', 'Whenever no traffic is coming'],
+            prs: ['برای سبقت از موتر آهسته', 'وقتی عجله دارید', 'فقط در حالت اضطراری یا ورود/خروج به ملک', 'هر زمان که موتری نباشد'],
+            ps: ['د ورو موټر د اوورټیک لپاره', 'کله چې بیړه وي', 'یوازې په بیړني حالت یا ملک ته د ننوتلو/وتلو لپاره', 'کله چې مخامخ موټر نه وي']
+          },
+          ans: 2,
+          exp: {
+            en: 'Continuous white lines prohibit overtaking; crossing is limited to property access or emergencies.',
+            prs: 'خط سفید پیوسته سبقت را منع می‌کند؛ عبور فقط برای دسترسی به ملک یا شرایط اضطراری است.',
+            ps: 'پرله پسې سپینه کرښه اوورټیک منع کوي؛ اوښتل یوازې د ملک یا بیړني حالت لپاره دي.'
+          }
+        },
+        {
+          q: {
+            en: 'If your car begins aquaplaning on a wet road, what should you do?',
+            prs: 'اگر موتر شما در سرک خیس دچار لغزش روی آب شود چه باید بکنید؟',
+            ps: 'که موټر مو په لوند سړک په اوبو ښوییدل پیل کړي، څه وکړئ؟'
+          },
+          opts: {
+            en: ['Brake as hard as possible', 'Ease off the accelerator and hold steering steady', 'Steer sharply to the left', 'Shift down abruptly'],
+            prs: ['ترمز شدید بزنید', 'گاز را کم کنید و فرمان را ثابت نگه دارید', 'فرمان را تند به چپ بچرخانید', 'دنده را ناگهانی پایین بیاورید'],
+            ps: ['ډیر سخت بریک ووهئ', 'اکسلیټر نرم کړئ او سټیرینګ ثابت ونیسئ', 'سټیرینګ ژر کیڼ اړخ ته وګرځوئ', 'ګیر ناڅاپه کم کړئ']
+          },
+          ans: 1,
+          exp: {
+            en: 'Ease off the accelerator so the tyres can regain traction without breaking grip further.',
+            prs: 'گاز را رها کنید تا تایرها دوباره با سطح سرک تماس بگیرند.',
+            ps: 'اکسلیټر نرم کړئ تر څو ټایرونه بیرته له سړک سره ولګیږي.'
+          }
+        },
+        {
+          q: {
+            en: 'What is the main purpose of the National Car Test (NCT) in Ireland?',
+            prs: 'هدف اصلی معاینه فنی (NCT) در ایرلند چیست؟',
+            ps: 'په آیرلینډ کې د NCT معاینې اصلي موخه څه ده؟'
+          },
+          opts: {
+            en: ['Verify insurance cover', 'Confirm roadworthiness and emissions standards', 'Pay motor tax', 'Record top speed'],
+            prs: ['بررسی بیمه', 'تایید ایمنی و استاندارد آلایندگی', 'پرداخت مالیات', 'ثبت سرعت'],
+            ps: ['د بیمې تایید', 'د خوندي والي او اخراج معیارونو تایید', 'د موټر مالیه ورکول', 'د اعظمي سرعت ثبت']
+          },
+          ans: 1,
+          exp: {
+            en: 'The NCT inspects vehicles for safety, mechanical roadworthiness, and emissions limits.',
+            prs: 'معاینه NCT ایمنی، سلامت فنی و آلایندگی موتر را بررسی می‌کند.',
+            ps: 'NCT د موټر خوندیتوب، میخانیکي حالت او د اخراج کچه ګوري.'
+          }
+        },
+        {
+          q: {
+            en: 'What is the default speed limit on an Irish motorway?',
+            prs: 'محدودیت سرعت پیش‌فرض آزادراه در ایرلند چقدر است؟',
+            ps: 'په آیرلینډ کې د موټروې عام د سرعت حد څومره دی؟'
+          },
+          opts: {
+            en: ['80 km/h', '100 km/h', '120 km/h', '130 km/h'],
+            prs: ['80 km/h', '100 km/h', '120 km/h', '130 km/h'],
+            ps: ['80 km/h', '100 km/h', '120 km/h', '130 km/h']
+          },
+          ans: 2,
+          exp: {
+            en: 'The default motorway limit is 120 km/h unless signs post a lower restriction.',
+            prs: 'محدودیت معمول آزادراه 120 km/h است مگر اینکه تابلو عدد دیگری نشان دهد.',
+            ps: 'د موټروې عادي حد 120 km/h دی، مګر دا چې نښې کم حد وښيي.'
+          }
+        },
+        {
+          q: {
+            en: 'What should you do when traffic lights show an amber light?',
+            prs: 'وقتی چراغ راهنمایی زرد می‌شود چه باید بکنید؟',
+            ps: 'کله چې د ترافیک ژیړ څراغ ولګیږي، څه باید وکړئ؟'
+          },
+          opts: {
+            en: ['Accelerate through before red', 'Stop at the stop line if safe to do so', 'Sound the horn and continue', 'Switch on hazard lights'],
+            prs: ['قبل از قرمز عبور کنید', 'اگر ایمن است قبل از خط بایستید', 'بوق بزنید و ادامه دهید', 'چراغ خطر را روشن کنید'],
+            ps: ['له سره کیدو مخکې تیر شئ', 'که خوندي وي له کرښې مخکې ودریږئ', 'هارن ووهئ او لاړ شئ', 'د خطر څراغونه ولګوئ']
+          },
+          ans: 1,
+          exp: {
+            en: 'Amber means stop unless you are already too close to stop safely.',
+            prs: 'چراغ زرد به معنای توقف است مگر اینکه توقف ناایمن باشد.',
+            ps: 'ژیړ څراغ د دریدو معنی لري، مګر دا چې ډیر نږدې یاست.'
+          }
+        },
+        {
+          q: {
+            en: 'How does a wet road affect stopping distance?',
+            prs: 'سرک خیس چه تأثیری بر مسافت توقف دارد؟',
+            ps: 'لوند سړک د دریدو په واټن څه اغیزه کوي؟'
+          },
+          opts: {
+            en: ['No change', 'Halved', 'Roughly doubled or more', 'Only affects HGVs'],
+            prs: ['تغییری ندارد', 'نصف می‌شود', 'تقریباً دو برابر یا بیشتر', 'فقط روی لاری‌ها'],
+            ps: ['هیڅ بدلون نه', 'نیمايي کیږي', 'نږدې دوه چنده یا ډیر', 'یوازې په درنو موټرو']
+          },
+          ans: 2,
+          exp: {
+            en: 'Reduced grip on wet roads roughly doubles braking distance compared with dry asphalt.',
+            prs: 'کاهش چسبندگی در سرک خیس مسافت توقف را تقریباً دو برابر می‌کند.',
+            ps: 'په لوند سړک د ټایر کمزوری کلکوالی د دریدو واټن نږدې دوه چنده کوي.'
+          }
+        },
+        {
+          q: {
+            en: 'Who may normally use a bus lane during operating hours?',
+            prs: 'در ساعات کاری چه کسانی معمولاً می‌توانند از خط ویژه بس استفاده کنند؟',
+            ps: 'د فعالیت پر مهال څوک معمولا د بس لاره کارولی شي؟'
+          },
+          opts: {
+            en: ['Any car with two passengers', 'Buses, taxis, and cyclists (unless signs restrict)', 'Learner drivers only', 'Motorcycles only'],
+            prs: ['هر موتر با دو مسافر', 'بس‌ها، تکسی‌ها و بایسکل‌سواران', 'فقط هنرجویان', 'فقط موترسایکل‌ها'],
+            ps: ['هر موټر د دوو کسانو سره', 'بسونه، ټکسیانې او بایسکل چلوونکي', 'یوازې زده کوونکي', 'یوازې موټرسایکلونه']
+          },
+          ans: 1,
+          exp: {
+            en: 'Always check the roadside plate for exact hours and permitted vehicle classes.',
+            prs: 'همیشه تابلوی کنار سرک را برای ساعات دقیق و وسایل مجاز بررسی کنید.',
+            ps: 'د دقیقو وختونو او اجازه لرونکو موټرو لپاره د سړک نښه وګورئ.'
+          }
+        },
+        {
+          q: {
+            en: 'What does a solid yellow line along the edge of the road indicate?',
+            prs: 'خط زرد پیوسته در حاشیه سرک نشانه چیست؟',
+            ps: 'د سړک په غاړه کې ثابته ژیړه کرښه څه معنی لري؟'
+          },
+          opts: {
+            en: ['Priority cycle lane', 'No parking or stopping during restricted periods', 'Taxi rank only', 'Speed camera zone'],
+            prs: ['خط ویژه بایسکل', 'توقف یا پارک ممنوع در ساعات محدودیت', 'ایستگاه تکسی', 'محدوده دوربین'],
+            ps: ['د بایسکل لاره', 'په ټاکلو وختونو کې تم کیدل منع دي', 'یوازې د ټکسي تمځای', 'د کمرې سیمه']
+          },
+          ans: 1,
+          exp: {
+            en: 'Edge yellow lines restrict parking and waiting; check accompanying signs for active hours.',
+            prs: 'خط زرد حاشیه پارک و توقف را محدود می‌کند؛ تابلوی ساعات را ببینید.',
+            ps: 'د غاړې ژیړې کرښې پارکینګ محدودوي؛ د وختونو لپاره نښه وګورئ.'
+          }
+        },
+        {
+          q: {
+            en: 'When must you display L-plates as a Category BW learner driver in Ireland?',
+            prs: 'به عنوان هنرجوی BW در ایرلند چه زمانی باید پلاک L نصب کنید؟',
+            ps: 'په آیرلینډ کې د BW زده کوونکي چلوونکي په توګه کله باید L نښه ولګوئ؟'
+          },
+          opts: {
+            en: ['Only on motorways', 'At all times when driving the vehicle', 'Only during daytime', 'Only on the rear window'],
+            prs: ['فقط در آزادراه', 'در تمام مدت رانندگی با موتر', 'فقط در روز', 'فقط روی شیشه عقب'],
+            ps: ['یوازې په موټروې کې', 'د موټر چلولو پر مهال هر وخت', 'یوازې د ورځې', 'یوازې په شاتنۍ ښیښه']
+          },
+          ans: 1,
+          exp: {
+            en: 'Learner drivers must display clearly visible L-plates front and rear whenever driving.',
+            prs: 'هنرجویان باید هنگام رانندگی پلاک L را در جلو و عقب به وضوح نصب کنند.',
+            ps: 'زده کوونکي چلوونکي باید د چلولو پر مهال مخ او شا ته د L نښه ولګوي.'
+          }
+        }
+      ];
+
+      var GLOSSARY = [
+        {
+          term: { en: 'Roundabout', prs: 'میدان / فلکه', ps: 'ګولایی' },
+          def: {
+            en: 'Junction where traffic circulates around a central island; yield to traffic from the right.',
+            prs: 'تقاطعی که جریان ترافیک دور جزیره مرکزی می‌چرخد؛ به سمت راست حق تقدم دهید.',
+            ps: 'څلور لاری چې موټر پکې د مرکز شاوخوا ګرځي؛ ښي خوا ته لاره ورکړئ.'
+          }
+        },
+        {
+          term: { en: 'NCT', prs: 'معاینه فنی NCT', ps: 'NCT معاینه' },
+          def: {
+            en: 'National Car Test: periodic safety and emissions inspection for Irish-registered cars.',
+            prs: 'آزمون ملی معاینه فنی موتر برای بررسی ایمنی و آلایندگی.',
+            ps: 'د موټر ملي معاینه چې د خوندیتوب او اخراج کچه ارزوي.'
+          }
+        },
+        {
+          term: { en: 'Headway (Two-second rule)', prs: 'فاصله زمانی (قاعده دو ثانیه)', ps: 'د دوو ثانیو واټن' },
+          def: {
+            en: 'Time gap kept behind the vehicle ahead; double in wet weather.',
+            prs: 'فاصله زمانی با موتر جلو؛ در هوای بارانی دو برابر می‌شود.',
+            ps: 'د مخکیني موټر شاته د وخت واټن؛ په باران کې دوه چنده کیږي.'
+          }
+        },
+        {
+          term: { en: 'Aquaplaning', prs: 'لغزش روی آب', ps: 'په اوبو ښوییدل' },
+          def: {
+            en: 'Loss of tyre contact caused by surface water; ease off gas and steer smoothly.',
+            prs: 'از دست رفتن تماس تایر روی آب؛ گاز را رها کنید و فرمان را ثابت نگه دارید.',
+            ps: 'د اوبو له امله د ټایر د تماس له لاسه ورکول؛ ګاز کم کړئ.'
+          }
+        }
+      ];
+
+      // Safe storage with in-memory fallback
+      var memoryStore = {};
+      var storageFallback = false;
+
+      function readStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {
+          storageFallback = true;
+        }
+        try {
+          if (memoryStore[STORAGE_KEY]) return JSON.parse(memoryStore[STORAGE_KEY]);
+        } catch (err2) {
+          /* ignore */
+        }
+        return null;
+      }
+
+      function writeStorage(payload) {
+        var serialized = JSON.stringify(payload);
+        memoryStore[STORAGE_KEY] = serialized;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (err) {
+          storageFallback = true;
+        }
+      }
+
+      // Single shared HTML5 Audio instance + in-memory WAV Blob URL cache
+      var sharedAudio = new Audio();
+      sharedAudio.preload = 'auto';
+      var audioCache = new Map();
+      var audioState = { id: '', status: 'idle', error: '' };
+      var activeFetchController = null;
+
+      function pcmBase64ToWavBlobUrl(base64Pcm) {
+        var binary = atob(base64Pcm);
+        var pcmLen = binary.length;
+        var sampleRate = 24000;
+        var numChannels = 1;
+        var bitsPerSample = 16;
+        var byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+        var blockAlign = (numChannels * bitsPerSample) / 8;
+
+        var buffer = new ArrayBuffer(44 + pcmLen);
+        var view = new DataView(buffer);
+
+        function writeAscii(offset, str) {
+          for (var i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        writeAscii(0, 'RIFF');
+        view.setUint32(4, 36 + pcmLen, true);
+        writeAscii(8, 'WAVE');
+        writeAscii(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, bitsPerSample, true);
+        writeAscii(36, 'data');
+        view.setUint32(40, pcmLen, true);
+
+        var out = new Uint8Array(buffer, 44);
+        for (var j = 0; j < pcmLen; j++) {
+          out[j] = binary.charCodeAt(j);
+        }
+
+        var blob = new Blob([buffer], { type: 'audio/wav' });
+        return URL.createObjectURL(blob);
+      }
+
+      function stopAudio() {
+        if (activeFetchController) {
+          try { activeFetchController.abort(); } catch (err) { /* ignore */ }
+          activeFetchController = null;
+        }
+        try {
+          sharedAudio.pause();
+          sharedAudio.currentTime = 0;
+        } catch (err) { /* ignore */ }
+        audioState.id = '';
+        audioState.status = 'idle';
+      }
+
+      sharedAudio.addEventListener('ended', function () {
+        audioState.id = '';
+        audioState.status = 'idle';
+        render();
+      });
+
+      sharedAudio.addEventListener('error', function () {
+        audioState.id = '';
+        audioState.status = 'idle';
+        audioState.error = t('audioError');
+        render();
+      });
+
+      function handleSpeakerClick(id, text) {
+        audioState.error = '';
+
+        // Tapping the active speaker while loading or playing stops playback
+        if (audioState.id === id && (audioState.status === 'playing' || audioState.status === 'loading')) {
+          stopAudio();
+          render();
+          return;
+        }
+
+        stopAudio();
+
+        // Unlock shared HTML5 Audio inside the click handler before any async fetch
+        try {
+          sharedAudio.src = '';
+          var playPromise = sharedAudio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function () { /* expected when src is empty */ });
+          }
+        } catch (err) { /* ignore */ }
+
+        var cacheKey = state.lang + '::' + text;
+        var cachedUrl = audioCache.get(cacheKey);
+        if (cachedUrl) {
+          audioState.id = id;
+          audioState.status = 'playing';
+          render();
+          sharedAudio.src = cachedUrl;
+          var p = sharedAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+              audioState.id = '';
+              audioState.status = 'idle';
+              audioState.error = t('audioError');
+              render();
+            });
+          }
+          return;
+        }
+
+        audioState.id = id;
+        audioState.status = 'loading';
+        render();
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        activeFetchController = controller;
+
+        fetch(SPEAK_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, lang: state.lang }),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            activeFetchController = null;
+            if (!data || typeof data.audioBase64 !== 'string' || !data.audioBase64.length) {
+              throw new Error('Missing audioBase64');
+            }
+            var wavUrl = pcmBase64ToWavBlobUrl(data.audioBase64);
+            audioCache.set(cacheKey, wavUrl);
+
+            if (audioState.id !== id) return;
+            audioState.status = 'playing';
+            render();
+
+            sharedAudio.src = wavUrl;
+            var playRes = sharedAudio.play();
+            if (playRes && typeof playRes.catch === 'function') {
+              playRes.catch(function () {
+                audioState.id = '';
+                audioState.status = 'idle';
+                audioState.error = t('audioError');
+                render();
+              });
+            }
+          })
+          .catch(function (err) {
+            activeFetchController = null;
+            if (err && err.name === 'AbortError') return;
+            audioState.id = '';
+            audioState.status = 'idle';
+            audioState.error = t('audioError');
+            render();
+          });
+      }
+
+      var state = {
+        lang: 'en',
+        theme: 'light',
+        attempts: 0,
+        lastScore: null
+      };
+
+      var view = null;
+      var glossaryQuery = '';
+      var timerInterval = null;
+
+      function loadState() {
+        var saved = readStorage();
+        if (saved) {
+          if (saved.lang && UI[saved.lang]) state.lang = saved.lang;
+          if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
+          if (typeof saved.attempts === 'number') state.attempts = saved.attempts;
+          if (saved.lastScore && typeof saved.lastScore.correct === 'number') state.lastScore = saved.lastScore;
+        }
+      }
+
+      function saveState() {
+        writeStorage(state);
+      }
+
+      function t(key) {
+        return UI[state.lang][key] || UI.en[key] || key;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function speakerButtonHtml(id, text) {
+        var isActive = audioState.id === id;
+        var isLoading = isActive && audioState.status === 'loading';
+        var isPlaying = isActive && audioState.status === 'playing';
+        var cls = 'btn-speaker' + (isLoading ? ' is-loading' : '') + (isPlaying ? ' is-playing' : '');
+        var label = isPlaying ? t('stopLabel') : t('listenLabel');
+        var inner = isLoading ? '<span class="spinner" aria-hidden="true"></span>' : SPEAKER_SVG;
+        return (
+          '<button type="button" class="' + cls + '" ' +
+          'data-speak-id="' + escapeHtml(id) + '" ' +
+          'data-speak-text="' + escapeHtml(text) + '" ' +
+          'aria-label="' + escapeHtml(label) + '" ' +
+          'title="' + escapeHtml(label) + '">' +
+          inner +
+          '</button>'
+        );
+      }
+
+      function formatTimer(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerInterval = setInterval(function () {
+          if (!view || view.type !== 'quiz' || view.finished || view.mode !== 'exam') {
+            stopTimer();
+            return;
+          }
+          view.secondsLeft -= 1;
+          var el = document.getElementById('examTimer');
+          if (el) el.textContent = formatTimer(Math.max(0, view.secondsLeft));
+          if (view.secondsLeft <= 0) {
+            view.timeUp = true;
+            finishQuiz();
+          }
+        }, 1000);
+      }
+
+      function applyDocumentMeta() {
+        document.documentElement.setAttribute('lang', state.lang);
+        document.documentElement.setAttribute('dir', UI[state.lang].dir);
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('brandSub').textContent = t('brandSub');
+        document.getElementById('btnTheme').textContent = state.theme === 'dark' ? t('themeLight') : t('themeDark');
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-lang') === state.lang);
+        });
+      }
+
+      function startQuiz(mode) {
+        stopTimer();
+        stopAudio();
+        audioState.error = '';
+        view = {
+          type: 'quiz',
+          mode: mode,
+          index: 0,
+          answers: QUESTIONS.map(function () { return null; }),
+          finished: false,
+          secondsLeft: EXAM_SECONDS,
+          timeUp: false
+        };
+        if (mode === 'exam') startTimer();
+        render();
+      }
+
+      function finishQuiz() {
+        if (!view || view.type !== 'quiz') return;
+        stopTimer();
+        stopAudio();
+        view.finished = true;
+        var correct = 0;
+        QUESTIONS.forEach(function (q, i) {
+          if (view.answers[i] === q.ans) correct += 1;
+        });
+        state.attempts += 1;
+        state.lastScore = { correct: correct, total: QUESTIONS.length, mode: view.mode };
+        saveState();
+        render();
+      }
+
+      function renderHome() {
+        var lastText = state.lastScore
+          ? '<bdi dir="ltr">' + state.lastScore.correct + '/' + state.lastScore.total + '</bdi>'
+          : '—';
+        var storageNotice = storageFallback
+          ? '<div class="notice notice-warn">' + escapeHtml(t('storageFallback')) + '</div>'
+          : '';
+
+        return (
+          '<section class="intro">' +
+            '<h1>' + escapeHtml(t('homeTitle')) + '</h1>' +
+            '<p>' + escapeHtml(t('homeIntro')) + '</p>' +
+          '</section>' +
+          storageNotice +
+          '<section class="mode-list">' +
+            '<div class="mode-row">' +
+              '<div class="mode-info"><h2>' + escapeHtml(t('flashTitle')) + '</h2><p>' + escapeHtml(t('flashDesc')) + '</p></div>' +
+              '<button type="button" id="btnFlash">' + escapeHtml(t('flashBtn')) + '</button>' +
+            '</div>' +
+            '<div class="mode-row">' +
+              '<div class="mode-info"><h2>' + escapeHtml(t('practiceTitle')) + '</h2><p>' + escapeHtml(t('practiceDesc')) + '</p></div>' +
+              '<button type="button" class="btn-primary" id="btnPractice">' + escapeHtml(t('practiceBtn')) + '</button>' +
+            '</div>' +
+            '<div class="mode-row">' +
+              '<div class="mode-info"><h2>' + escapeHtml(t('examTitle')) + '</h2><p>' + escapeHtml(t('examDesc')) + '</p></div>' +
+              '<button type="button" id="btnExam">' + escapeHtml(t('examBtn')) + '</button>' +
+            '</div>' +
+            '<div class="mode-row">' +
+              '<div class="mode-info"><h2>' + escapeHtml(t('glossaryTitle')) + '</h2><p>' + escapeHtml(t('glossaryDesc')) + '</p></div>' +
+              '<button type="button" id="btnGlossary">' + escapeHtml(t('glossaryBtn')) + '</button>' +
+            '</div>' +
+          '</section>' +
+          '<section class="ledger">' +
+            '<div class="ledger-head"><h3>' + escapeHtml(t('ledgerTitle')) + '</h3><span class="meta">' + escapeHtml(t('ledgerNote')) + '</span></div>' +
+            (state.attempts === 0
+              ? '<p class="meta">' + escapeHtml(t('noneYet')) + '</p>'
+              : '<div class="ledger-stats">' +
+                  '<div><span class="stat-label">' + escapeHtml(t('attemptsLabel')) + '</span><span class="stat-val"><bdi dir="ltr">' + state.attempts + '</bdi></span></div>' +
+                  '<div><span class="stat-label">' + escapeHtml(t('lastScoreLabel')) + '</span><span class="stat-val">' + lastText + '</span></div>' +
+                '</div>' +
+                '<div><button type="button" id="btnClear">' + escapeHtml(t('clearBtn')) + '</button></div>') +
+          '</section>'
+        );
+      }
+
+      function renderFlashcards() {
+        var q = QUESTIONS[view.index];
+        var qText = q.q[state.lang];
+        var expText = q.exp[state.lang];
+        var errHtml = audioState.error ? '<div class="notice notice-err">' + escapeHtml(audioState.error) + '</div>' : '';
+
+        return (
+          '<section>' +
+            '<div class="view-top">' +
+              '<button type="button" id="btnHome">' + escapeHtml(t('backHome')) + '</button>' +
+              '<span class="status-group">' + escapeHtml(t('cardLabel')) + ' <bdi dir="ltr">' + (view.index + 1) + '</bdi> ' + escapeHtml(t('ofLabel')) + ' <bdi dir="ltr">' + QUESTIONS.length + '</bdi></span>' +
+            '</div>' +
+            errHtml +
+            '<div class="flashcard-panel">' +
+              '<div class="flashcard-front">' +
+                '<span>' + escapeHtml(qText) + '</span>' +
+                speakerButtonHtml('fc-q-' + view.index, qText) +
+              '</div>' +
+              (view.revealed
+                ? '<div class="flashcard-back">' +
+                    '<span><strong>' + escapeHtml(t('explanationLabel')) + ':</strong> ' + escapeHtml(expText) + '</span>' +
+                    speakerButtonHtml('fc-e-' + view.index, expText) +
+                  '</div>'
+                : '') +
+            '</div>' +
+            '<div class="actions-bar">' +
+              '<button type="button" id="btnFlip">' + escapeHtml(view.revealed ? t('hideAnswer') : t('showAnswer')) + '</button>' +
+              '<div class="controls">' +
+                '<button type="button" id="btnFlashPrev"' + (view.index === 0 ? ' disabled' : '') + '>' + escapeHtml(t('prevBtn')) + '</button>' +
+                '<button type="button" class="btn-primary" id="btnFlashNext"' + (view.index === QUESTIONS.length - 1 ? ' disabled' : '') + '>' + escapeHtml(t('nextBtn')) + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderGlossary() {
+        var qLower = glossaryQuery.trim().toLowerCase();
+        var filtered = GLOSSARY.filter(function (item) {
+          if (!qLower) return true;
+          return (
+            item.term.en.toLowerCase().indexOf(qLower) !== -1 ||
+            item.term.prs.toLowerCase().indexOf(qLower) !== -1 ||
+            item.term.ps.toLowerCase().indexOf(qLower) !== -1 ||
+            item.def[state.lang].toLowerCase().indexOf(qLower) !== -1
+          );
+        });
+        var errHtml = audioState.error ? '<div class="notice notice-err">' + escapeHtml(audioState.error) + '</div>' : '';
+
+        var listHtml = filtered.length === 0
+          ? '<p class="meta">' + escapeHtml(t('noGlossaryMatch')) + '</p>'
+          : filtered.map(function (item, idx) {
+              var termTxt = item.term[state.lang];
+              var defTxt = item.def[state.lang];
+              return (
+                '<article class="glossary-item">' +
+                  '<div><div class="glossary-term">' + escapeHtml(termTxt) + '</div><p class="meta">' + escapeHtml(defTxt) + '</p></div>' +
+                  speakerButtonHtml('gl-' + idx, termTxt + '. ' + defTxt) +
+                '</article>'
+              );
+            }).join('');
+
+        return (
+          '<section>' +
+            '<div class="view-top"><button type="button" id="btnHome">' + escapeHtml(t('backHome')) + '</button></div>' +
+            errHtml +
+            '<input type="search" class="search-input" id="glossaryInput" value="' + escapeHtml(glossaryQuery) + '" placeholder="' + escapeHtml(t('searchPlaceholder')) + '" />' +
+            listHtml +
+          '</section>'
+        );
+      }
+
+      function renderResults() {
+        var correct = 0;
+        QUESTIONS.forEach(function (q, i) {
+          if (view.answers[i] === q.ans) correct += 1;
+        });
+        var total = QUESTIONS.length;
+        var pct = Math.round((correct / total) * 100);
+        var passed = pct >= PASS_PERCENT;
+        var errHtml = audioState.error ? '<div class="notice notice-err">' + escapeHtml(audioState.error) + '</div>' : '';
+        var timeUpHtml = view.timeUp ? '<div class="notice notice-warn">' + escapeHtml(t('timeUpNotice')) + '</div>' : '';
+
+        var reviewHtml = QUESTIONS.map(function (q, i) {
+          var chosen = view.answers[i];
+          var ok = chosen === q.ans;
+          var qText = q.q[state.lang];
+          var opts = q.opts[state.lang];
+          var expText = q.exp[state.lang];
+          return (
+            '<article class="review-item">' +
+              '<div class="review-head">' +
+                '<strong><bdi dir="ltr">' + (i + 1) + '.</bdi> ' + escapeHtml(qText) + '</strong>' +
+                speakerButtonHtml('rev-q-' + i, qText) +
+              '</div>' +
+              '<p style="margin:4px 0;"><strong>' + escapeHtml(t('yourAnswer')) + ':</strong> ' + escapeHtml(chosen !== null ? opts[chosen] : '—') + (ok ? ' ✓' : ' ✗') + '</p>' +
+              (!ok ? '<p style="margin:4px 0;"><strong>' + escapeHtml(t('correctAnswer')) + ':</strong> ' + escapeHtml(opts[q.ans]) + '</p>' : '') +
+              '<div class="review-exp">' +
+                '<span><strong>' + escapeHtml(t('explanationLabel')) + ':</strong> ' + escapeHtml(expText) + '</span>' +
+                speakerButtonHtml('rev-e-' + i, expText) +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        return (
+          '<section>' +
+            '<div class="view-top">' +
+              '<button type="button" id="btnHome">' + escapeHtml(t('backHome')) + '</button>' +
+              '<button type="button" class="btn-primary" id="btnRetry">' + escapeHtml(t('retryBtn')) + '</button>' +
+            '</div>' +
+            timeUpHtml +
+            errHtml +
+            '<div class="result-banner ' + (passed ? 'notice-ok' : 'notice-err') + '">' +
+              '<h2>' + escapeHtml(t('resultTitle')) + ': <bdi dir="ltr">' + correct + '/' + total + ' (' + pct + '%)</bdi></h2>' +
+              '<p style="margin:4px 0 0;font-weight:600;">' + escapeHtml(passed ? t('passLabel') : t('failLabel')) + '</p>' +
+              '<p class="meta" style="margin-top:6px;">' + escapeHtml(t('ledgerNote')) + '</p>' +
+            '</div>' +
+            '<h3 style="margin-bottom:8px;">' + escapeHtml(t('reviewTitle')) + '</h3>' +
+            reviewHtml +
+          '</section>'
+        );
+      }
+
+      function renderQuiz() {
+        if (view.finished) return renderResults();
+        var q = QUESTIONS[view.index];
+        var chosen = view.answers[view.index];
+        var hasChosen = chosen !== null;
+        var isLast = view.index === QUESTIONS.length - 1;
+        var qText = q.q[state.lang];
+        var opts = q.opts[state.lang];
+        var errHtml = audioState.error ? '<div class="notice notice-err">' + escapeHtml(audioState.error) + '</div>' : '';
+        var timerHtml = view.mode === 'exam'
+          ? '<span class="timer-pill"><bdi dir="ltr" id="examTimer">' + formatTimer(Math.max(0, view.secondsLeft)) + '</bdi></span>'
+          : '';
+
+        var optsHtml = opts.map(function (opt, idx) {
+          return (
+            '<div class="option-row">' +
+              '<button type="button" class="option-btn' + (chosen === idx ? ' is-selected' : '') + '" data-opt="' + idx + '">' + escapeHtml(opt) + '</button>' +
+              speakerButtonHtml('opt-' + view.index + '-' + idx, opt) +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<section>' +
+            '<div class="view-top">' +
+              '<button type="button" id="btnHome">' + escapeHtml(t('backHome')) + '</button>' +
+              '<div class="status-group">' +
+                '<span>' + escapeHtml(t('questionLabel')) + ' <bdi dir="ltr">' + (view.index + 1) + '</bdi> ' + escapeHtml(t('ofLabel')) + ' <bdi dir="ltr">' + QUESTIONS.length + '</bdi></span>' +
+                timerHtml +
+              '</div>' +
+            '</div>' +
+            errHtml +
+            '<div class="question-row">' +
+              '<p class="question-text">' + escapeHtml(qText) + '</p>' +
+              speakerButtonHtml('q-' + view.index, qText) +
+            '</div>' +
+            '<div class="options-list">' + optsHtml + '</div>' +
+            (!hasChosen ? '<p class="quiz-prompt">' + escapeHtml(t('selectRequired')) + '</p>' : '') +
+            '<div class="actions-bar">' +
+              (view.index > 0 ? '<button type="button" id="btnPrev">' + escapeHtml(t('prevBtn')) + '</button>' : '<span></span>') +
+              '<button type="button" class="btn-primary" id="btnNext"' + (!hasChosen ? ' disabled' : '') + '>' +
+                escapeHtml(isLast ? t('finishBtn') : t('nextBtn')) +
+              '</button>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function bindEvents() {
+        var on = function (id, fn) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener('click', fn);
+        };
+
+        on('btnFlash', function () { stopAudio(); audioState.error = ''; view = { type: 'flashcards', index: 0, revealed: false }; render(); });
+        on('btnPractice', function () { startQuiz('practice'); });
+        on('btnExam', function () { startQuiz('exam'); });
+        on('btnGlossary', function () { stopAudio(); audioState.error = ''; view = { type: 'glossary' }; render(); });
+        on('btnClear', function () { state.attempts = 0; state.lastScore = null; saveState(); render(); });
+        on('btnHome', function () { stopTimer(); stopAudio(); audioState.error = ''; view = null; render(); });
+        on('btnRetry', function () { startQuiz(view.mode); });
+
+        on('btnFlip', function () { stopAudio(); view.revealed = !view.revealed; render(); });
+        on('btnFlashPrev', function () { stopAudio(); view.index = Math.max(0, view.index - 1); view.revealed = false; render(); });
+        on('btnFlashNext', function () { stopAudio(); view.index = Math.min(QUESTIONS.length - 1, view.index + 1); view.revealed = false; render(); });
+
+        on('btnPrev', function () { stopAudio(); audioState.error = ''; view.index -= 1; render(); });
+        on('btnNext', function () {
+          if (view.answers[view.index] === null) return;
+          stopAudio();
+          audioState.error = '';
+          if (view.index === QUESTIONS.length - 1) finishQuiz();
+          else { view.index += 1; render(); }
+        });
+
+        var gInput = document.getElementById('glossaryInput');
+        if (gInput) {
+          gInput.addEventListener('input', function (e) {
+            glossaryQuery = e.target.value;
+            render();
+            var nextInput = document.getElementById('glossaryInput');
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-opt]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            view.answers[view.index] = parseInt(btn.getAttribute('data-opt'), 10);
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-speak-text]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-speak-id') || '';
+            var text = btn.getAttribute('data-speak-text') || '';
+            handleSpeakerClick(id, text);
+          });
+        });
+      }
+
+      function render() {
+        applyDocumentMeta();
+        var app = document.getElementById('app');
+        if (!view) app.innerHTML = renderHome();
+        else if (view.type === 'flashcards') app.innerHTML = renderFlashcards();
+        else if (view.type === 'glossary') app.innerHTML = renderGlossary();
+        else app.innerHTML = renderQuiz();
+        bindEvents();
+      }
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nextLang = btn.getAttribute('data-lang');
+          if (UI[nextLang]) {
+            stopAudio();
+            audioState.error = '';
+            state.lang = nextLang;
+            saveState();
+            render();
+          }
+        });
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyDocumentMeta();
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
