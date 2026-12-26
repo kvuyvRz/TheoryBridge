@@ -22,11 +22,14 @@ export default async (req) => {
         : `Read the following English text clearly:\n${text}`;
 
     const host = "generativelanguage." + "googleapis.com";
-    const endpoint = `https://${host}/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+    const endpoint = `https://${host}/v1beta/models/gemini-3.8-flash-tts:generateContent`;
 
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
       body: JSON.stringify({
         contents: [{ parts: [{ text: promptText }] }],
         generationConfig: {
@@ -41,10 +44,17 @@ export default async (req) => {
     });
 
     const data = await response.json();
-    const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!response.ok) {
+      console.error("Gemini TTS error:", response.status, JSON.stringify(data));
+      return new Response(JSON.stringify({ error: data?.error?.message || "TTS failed" }), {
+        status: response.status,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
 
+    const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
     if (!part?.data) {
-      return new Response(JSON.stringify({ error: "No audio returned", details: data }), { status: 502 });
+      return new Response(JSON.stringify({ error: "No audio returned" }), { status: 502 });
     }
 
     return new Response(
