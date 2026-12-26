@@ -1,12 +1,24 @@
-export default async (req) => {
-  try {
-    let text = "Hello";
-    let lang = "en";
+const ALLOWED_LANGS = new Set(["en", "ps", "prs"]);
+const MAX_CHARS = 800;
 
-    if (req.method === "POST") {
-      const body = await req.json();
-      text = body.text || text;
-      lang = body.lang || lang;
+export default async (req) => {
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+
+  try {
+    const body = await req.json().catch(() => ({}));
+    const lang = ALLOWED_LANGS.has(body?.lang) ? body.lang : "en";
+    const text = String(body?.text ?? "").trim().slice(0, MAX_CHARS);
+
+    if (!text) {
+      return new Response(JSON.stringify({ error: "Missing text" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
     const apiKey = (process.env.GEMINI_API_KEY || "").trim();
@@ -17,63 +29,67 @@ export default async (req) => {
       });
     }
 
-    const promptText =
-      lang === "ps"
-        ? `Read the following Pashto text clearly and naturally:\n${text}`
-        : lang === "prs"
-        ? `Read the following Dari text clearly and naturally:\n${text}`
-        : `Read the following English text clearly:\n${text}`;
-
+    const label = lang === "ps" ? "Pashto" : lang === "prs" ? "Dari" : "English";
     const payload = JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: promptText }] }],
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: `Read the following ${label} text clearly and naturally:\n${text}` }]
+        }
+      ],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: "Kore" }
-          }
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } }
         }
       }
     });
 
-    const d1 = ["generativelanguage", "googleapis", "com"].join(".");
-    const d2 = ["aiplatform", "googleapis", "com"].join(".");
-    const k = encodeURIComponent(apiKey);
-
-    const urls = [
-      `https://${d2}/v1/publishers/google/models/gemini-2.5-flash-preview-tts:generateContent?key=${k}`,
-      `https://${d1}/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${k}`,
-      `https://${d1}/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${k}`
+    const models = [
+      "gemini-3.8-flash-tts",
+      "gemini-3.8-flash-lite-tts",
+      "gemini-2.5-flash-preview-tts"
     ];
 
     const errors = [];
 
-    for (const url of urls) {
-      const response = await fetch(url, {
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: payload
+        body: payload,
+        signal: AbortSignal.timeout(15000)
       });
 
-      const data = await response.json();
-      const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      const raw = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = null;
+      }
 
-      if (response.ok && part?.data) {
+      const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (res.ok && part?.data) {
         return new Response(
-          JSON.stringify({ audioBase64: part.data, mimeType: part.mimeType || "audio/L16;rate=24000" }),
+          JSON.stringify({
+            audioBase64: part.data,
+            mimeType: part.mimeType || "audio/L16;rate=24000"
+          }),
           { headers: { "Content-Type": "application/json" } }
         );
       }
 
-      errors.push({ status: response.status, message: data?.error?.message || data });
+      errors.push({ model, status: res.status, message: data?.error?.message || raw.slice(0, 200) });
     }
 
-    return new Response(JSON.stringify({ errors }), {
+    return new Response(JSON.stringify({ error: "TTS failed", errors }), {
       status: 502,
       headers: { "Content-Type": "application/json" }
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: err?.message || "Internal error" }), {
       status: 500,
       headers: { "Content-Type": "application/json" }
     });
