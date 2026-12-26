@@ -1,7 +1,7 @@
 export default async (req) => {
   try {
-    let text = "سلام";
-    let lang = "prs";
+    let text = "Hello";
+    let lang = "en";
 
     if (req.method === "POST") {
       const body = await req.json();
@@ -36,15 +36,19 @@ export default async (req) => {
       }
     });
 
-    const endpoints = [
-      `https://googleapis.com{encodeURIComponent(apiKey)}`,
-      `https://googleapis.com{encodeURIComponent(apiKey)}`,
-      `https://googleapis.com{encodeURIComponent(apiKey)}`
+    const d1 = ["generativelanguage", "googleapis", "com"].join(".");
+    const d2 = ["aiplatform", "googleapis", "com"].join(".");
+    const k = encodeURIComponent(apiKey);
+
+    const urls = [
+      `https://${d2}/v1/publishers/google/models/gemini-2.5-flash-preview-tts:generateContent?key=${k}`,
+      `https://${d1}/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${k}`,
+      `https://${d1}/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${k}`
     ];
 
     const errors = [];
 
-    for (const url of endpoints) {
+    for (const url of urls) {
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
